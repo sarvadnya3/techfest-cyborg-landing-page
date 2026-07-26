@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CYBORG // X — Neural Augmentation Systems</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0C10;
+    --steel:#1F2833;
+    --steel-light:#2b3947;
+    --cyan:#00F0FF;
+    --red:#FF003C;
+    --text:#C5D1D8;
+    --text-dim:#7d8b93;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Rajdhani',sans-serif;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  h1,h2,h3,.logo,.nav-links a,.btn{
+    font-family:'Orbitron',sans-serif;
+  }
+
+  ::selection{background:var(--cyan);color:#000;}
+
+  a{text-decoration:none;color:inherit;}
+  ul{list-style:none;}
+
+  /* ---------- Scanlines / grid background ---------- */
+  .scanlines{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:2;
+    background:repeating-linear-gradient(
+      0deg,
+      rgba(0,240,255,0.035) 0px,
+      rgba(0,240,255,0.035) 1px,
+      transparent 2px,
+      transparent 4px
+    );
+    mix-blend-mode:overlay;
+  }
+
+  .grid-bg{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    background-image:
+      linear-gradient(rgba(0,240,255,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,240,255,0.06) 1px, transparent 1px);
+    background-size:42px 42px;
+    -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 20%, #000 30%, transparent 75%);
+    mask-image:radial-gradient(ellipse 80% 60% at 50% 20%, #000 30%, transparent 75%);
+  }
+
+  .noise-vignette{
+    position:fixed;
+    inset:0;
+    z-index:1;
+    pointer-events:none;
+    background:radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.7) 100%);
+  }
+
+  /* ---------- Utility ---------- */
+  .section{
+    position:relative;
+    z-index:3;
+    padding:110px 6vw;
+    max-width:1300px;
+    margin:0 auto;
+  }
+
+  .eyebrow{
+    color:var(--red);
+    font-family:'Orbitron',sans-serif;
+    font-size:0.75rem;
+    letter-spacing:0.35em;
+    text-transform:uppercase;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:18px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:24px;height:1px;
+    background:var(--red);
+    box-shadow:0 0 8px var(--red);
+  }
+
+  /* ---------- Glassmorphism card base ---------- */
+  .glass{
+    background:rgba(31,40,51,0.35);
+    border:1px solid rgba(0,240,255,0.18);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-radius:6px;
+  }
+
+  /* ---------- Navbar ---------- */
+  header{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:rgba(11,12,16,0.75);
+    backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
+    border-bottom:1px solid rgba(0,240,255,0.15);
+  }
+  nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:18px 6vw;
+    max-width:1300px;
+    margin:0 auto;
+    position:relative;
+  }
+
+  .logo{
+    font-weight:900;
+    font-size:1.25rem;
+    letter-spacing:0.08em;
+    color:#fff;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .logo span{color:var(--cyan);text-shadow:0 0 10px var(--cyan),0 0 24px rgba(0,240,255,0.6);}
+  .logo::before{
+    content:"";
+    width:10px;height:10px;
+    background:var(--red);
+    border-radius:50%;
+    box-shadow:0 0 10px var(--red),0 0 20px var(--red);
+    animation:pulse-dot 2s infinite;
+  }
+  @keyframes pulse-dot{
+    0%,100%{opacity:1;transform:scale(1);}
+    50%{opacity:0.4;transform:scale(0.7);}
+  }
+
+  .nav-links{
+    display:flex;
+    gap:38px;
+  }
+  .nav-links a{
+    font-size:0.85rem;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--text);
+    position:relative;
+    padding:6px 0;
+    transition:color .25s ease;
+  }
+  .nav-links a::after{
+    content:"";
+    position:absolute;
+    left:0;bottom:0;
+    width:0%;
+    height:2px;
+    background:var(--cyan);
+    box-shadow:0 0 8px var(--cyan);
+    transition:width .3s ease;
+  }
+  .nav-links a:hover{color:var(--cyan);}
+  .nav-links a:hover::after{width:100%;}
+
+  .btn{
+    font-size:0.78rem;
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+    padding:11px 26px;
+    border-radius:2px;
+    cursor:pointer;
+    font-weight:700;
+    transition:all .25s ease;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    border:1px solid transparent;
+  }
+
+  .btn-primary{
+    background:var(--cyan);
+    color:#000;
+    box-shadow:0 0 16px rgba(0,240,255,0.5);
+  }
+  .btn-primary:hover{
+    background:#67f9ff;
+    box-shadow:0 0 26px rgba(0,240,255,0.85);
+    transform:translateY(-2px);
+  }
+
+  .btn-outline{
+    background:transparent;
+    border:1px solid var(--cyan);
+    color:var(--cyan);
+  }
+  .btn-outline:hover{
+    background:rgba(0,240,255,0.1);
+    box-shadow:0 0 20px rgba(0,240,255,0.4);
+  }
+
+  .btn-red{
+    background:transparent;
+    border:1px solid var(--red);
+    color:var(--red);
+  }
+  .btn-red:hover{
+    background:rgba(255,0,60,0.12);
+    box-shadow:0 0 20px rgba(255,0,60,0.5);
+  }
+
+  /* Hamburger */
+  .burger{
+    display:none;
+    flex-direction:column;
+    gap:5px;
+    cursor:pointer;
+    z-index:60;
+  }
+  .burger span{
+    width:26px;height:2px;
+    background:var(--cyan);
+    box-shadow:0 0 6px var(--cyan);
+    transition:all .3s ease;
+  }
+  .burger.active span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+  .burger.active span:nth-child(2){opacity:0;}
+  .burger.active span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+
+  .mobile-drawer{
+    position:fixed;
+    top:0;right:0;
+    height:100vh;
+    width:min(78vw,320px);
+    background:rgba(11,12,16,0.97);
+    border-left:1px solid rgba(0,240,255,0.25);
+    backdrop-filter:blur(20px);
+    z-index:55;
+    display:flex;
+    flex-direction:column;
+    gap:34px;
+    padding:110px 40px;
+    transform:translateX(100%);
+    transition:transform .4s cubic-bezier(.77,0,.18,1);
+  }
+  .mobile-drawer.open{transform:translateX(0);}
+  .mobile-drawer a{
+    font-size:1.1rem;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--text);
+  }
+  .mobile-drawer a:hover{color:var(--cyan);}
+
+  .overlay{
+    position:fixed;inset:0;
+    background:rgba(0,0,0,0.6);
+    z-index:54;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .3s ease;
+  }
+  .overlay.show{opacity:1;pointer-events:auto;}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    min-height:92vh;
+    display:flex;
+    align-items:center;
+    padding-top:70px;
+  }
+  .hero-inner{
+    display:grid;
+    grid-template-columns:1.1fr 0.9fr;
+    gap:60px;
+    align-items:center;
+    width:100%;
+  }
+
+  .hero h1{
+    font-size:clamp(2.4rem,5.5vw,4.2rem);
+    line-height:1.05;
+    font-weight:900;
+    color:#fff;
+    letter-spacing:0.01em;
+  }
+
+  .glitch{
+    position:relative;
+    display:inline-block;
+    color:var(--cyan);
+    text-shadow:0 0 12px rgba(0,240,255,0.7);
+  }
+  .glitch::before,.glitch::after{
+    content:attr(data-text);
+    position:absolute;
+    left:0;top:0;
+    width:100%;
+    overflow:hidden;
+    background:transparent;
+  }
+  .glitch::before{
+    color:var(--red);
+    clip-path:inset(0 0 0 0);
+    animation:glitch-top 3.5s infinite linear;
+  }
+  .glitch::after{
+    color:var(--cyan);
+    clip-path:inset(0 0 0 0);
+    animation:glitch-bottom 3.5s infinite linear;
+  }
+  @keyframes glitch-top{
+    0%,92%,100%{clip-path:inset(0 0 100% 0);transform:translate(0,0);}
+    93%{clip-path:inset(0 0 60% 0);transform:translate(-3px,-2px);}
+    94%{clip-path:inset(20% 0 40% 0);transform:translate(3px,1px);}
+    95%{clip-path:inset(60% 0 10% 0);transform:translate(-2px,2px);}
+    96%{clip-path:inset(10% 0 70% 0);transform:translate(2px,-1px);}
+    97%{clip-path:inset(0 0 100% 0);transform:translate(0,0);}
+  }
+  @keyframes glitch-bottom{
+    0%,90%,100%{clip-path:inset(100% 0 0 0);transform:translate(0,0);}
+    91%{clip-path:inset(40% 0 20% 0);transform:translate(3px,1px);}
+    92%{clip-path:inset(70% 0 5% 0);transform:translate(-3px,-1px);}
+    93%{clip-path:inset(10% 0 60% 0);transform:translate(2px,2px);}
+    94%{clip-path:inset(50% 0 15% 0);transform:translate(-2px,-2px);}
+    95%{clip-path:inset(100% 0 0 0);transform:translate(0,0);}
+  }
+
+  .hero p.sub{
+    margin-top:26px;
+    font-size:1.15rem;
+    color:var(--text-dim);
+    max-width:480px;
+    line-height:1.6;
+  }
+
+  .hero-ctas{
+    margin-top:40px;
+    display:flex;
+    gap:18px;
+    flex-wrap:wrap;
+  }
+
+  .hero-stats{
+    margin-top:50px;
+    display:flex;
+    gap:40px;
+  }
+  .hero-stats div span{
+    display:block;
+    font-family:'Orbitron',sans-serif;
+    font-size:1.6rem;
+    color:var(--cyan);
+    font-weight:700;
+    text-shadow:0 0 10px rgba(0,240,255,0.5);
+  }
+  .hero-stats div small{
+    color:var(--text-dim);
+    font-size:0.7rem;
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+  }
+
+  /* HUD Core graphic */
+  .hud-wrap{
+    position:relative;
+    width:100%;
+    aspect-ratio:1/1;
+    max-width:440px;
+    margin:0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .hud-ring{
+    position:absolute;
+    border-radius:50%;
+    border:1px solid rgba(0,240,255,0.35);
+  }
+  .ring1{width:100%;height:100%;animation:spin 18s linear infinite;border-style:dashed;}
+  .ring2{width:78%;height:78%;animation:spin-rev 14s linear infinite;border-color:rgba(255,0,60,0.4);}
+  .ring3{width:56%;height:56%;animation:spin 10s linear infinite;}
+  .ring2::before,.ring1::before{
+    content:"";
+    position:absolute;
+    width:8px;height:8px;
+    background:var(--cyan);
+    border-radius:50%;
+    top:-4px;left:50%;
+    box-shadow:0 0 10px var(--cyan),0 0 20px var(--cyan);
+  }
+  .ring2::before{background:var(--red);box-shadow:0 0 10px var(--red);}
+
+  @keyframes spin{from{transform:rotate(0);}to{transform:rotate(360deg);}}
+  @keyframes spin-rev{from{transform:rotate(360deg);}to{transform:rotate(0);}}
+
+  .hud-core{
+    width:34%;
+    height:34%;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #1c2b31, #0B0C10 70%);
+    border:1px solid var(--cyan);
+    box-shadow:0 0 30px rgba(0,240,255,0.45), inset 0 0 30px rgba(0,240,255,0.25);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:2;
+    animation:core-pulse 3s ease-in-out infinite;
+  }
+  .hud-core::after{
+    content:"";
+    width:40%;
+    height:40%;
+    border-radius:50%;
+    background:var(--cyan);
+    filter:blur(6px);
+    opacity:0.8;
+  }
+  @keyframes core-pulse{
+    0%,100%{box-shadow:0 0 30px rgba(0,240,255,0.45), inset 0 0 30px rgba(0,240,255,0.25);}
+    50%{box-shadow:0 0 50px rgba(0,240,255,0.8), inset 0 0 40px rgba(0,240,255,0.4);}
+  }
+
+  .hud-crosshair{
+    position:absolute;
+    inset:0;
+  }
+  .hud-crosshair span{
+    position:absolute;
+    background:rgba(0,240,255,0.5);
+  }
+  .hud-crosshair .h{top:50%;left:0;width:100%;height:1px;}
+  .hud-crosshair .v{left:50%;top:0;height:100%;width:1px;}
+
+  .hud-tick{
+    position:absolute;
+    font-family:'Orbitron',sans-serif;
+    font-size:0.6rem;
+    color:var(--cyan);
+    letter-spacing:0.1em;
+    opacity:0.8;
+  }
+  .hud-tick.tl{top:6%;left:6%;}
+  .hud-tick.br{bottom:6%;right:6%;}
+
+  /* ---------- Section headers ---------- */
+  .section-head{
+    text-align:left;
+    margin-bottom:56px;
+  }
+  .section-head h2{
+    font-size:clamp(1.8rem,3.4vw,2.6rem);
+    color:#fff;
+    font-weight:700;
+    letter-spacing:0.02em;
+  }
+  .section-head h2 em{
+    font-style:normal;
+    color:var(--cyan);
+    text-shadow:0 0 10px rgba(0,240,255,0.5);
+  }
+  .section-head p{
+    margin-top:14px;
+    color:var(--text-dim);
+    max-width:560px;
+    font-size:1.05rem;
+  }
+
+  /* ---------- Augmentation cards ---------- */
+  .aug-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:22px;
+  }
+  .aug-card{
+    padding:32px 24px;
+    position:relative;
+    overflow:hidden;
+    transition:transform .35s ease, border-color .35s ease;
+    cursor:pointer;
+  }
+  .aug-card::before{
+    content:"";
+    position:absolute;
+    top:0;left:-100%;
+    width:100%;height:2px;
+    background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+    transition:left .6s ease;
+  }
+  .aug-card:hover::before{left:100%;}
+  .aug-card:hover{
+    transform:translateY(-8px);
+    border-color:rgba(0,240,255,0.6);
+    box-shadow:0 12px 40px rgba(0,240,255,0.15);
+  }
+  .aug-icon{
+    width:52px;height:52px;
+    border:1px solid var(--cyan);
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:22px;
+    font-family:'Orbitron',sans-serif;
+    color:var(--cyan);
+    font-size:1.3rem;
+    box-shadow:0 0 14px rgba(0,240,255,0.3);
+    transition:all .3s ease;
+  }
+  .aug-card:hover .aug-icon{
+    background:var(--cyan);
+    color:#000;
+    box-shadow:0 0 24px rgba(0,240,255,0.7);
+  }
+  .aug-card h3{
+    font-size:1.15rem;
+    color:#fff;
+    margin-bottom:12px;
+    letter-spacing:0.02em;
+  }
+  .aug-card p{
+    font-size:0.95rem;
+    color:var(--text-dim);
+    line-height:1.55;
+    margin-bottom:20px;
+  }
+  .badge-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .badge{
+    font-family:'Orbitron',sans-serif;
+    font-size:0.62rem;
+    letter-spacing:0.08em;
+    padding:5px 10px;
+    border-radius:2px;
+    border:1px solid rgba(255,0,60,0.5);
+    color:var(--red);
+    background:rgba(255,0,60,0.08);
+  }
+
+  /* ---------- Terminal ---------- */
+  .terminal-wrap{
+    display:grid;
+    grid-template-columns:1.1fr 0.9fr;
+    gap:30px;
+    align-items:stretch;
+  }
+  .terminal{
+    padding:0;
+    overflow:hidden;
+    border:1px solid rgba(0,240,255,0.3);
+  }
+  .terminal-head{
+    background:var(--steel);
+    padding:12px 18px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    border-bottom:1px solid rgba(0,240,255,0.2);
+  }
+  .dot{width:10px;height:10px;border-radius:50%;}
+  .dot.r{background:var(--red);box-shadow:0 0 6px var(--red);}
+  .dot.y{background:#ffcc00;box-shadow:0 0 6px #ffcc00;}
+  .dot.g{background:#00ff88;box-shadow:0 0 6px #00ff88;}
+  .terminal-head span{
+    margin-left:auto;
+    font-family:'Orbitron',sans-serif;
+    font-size:0.7rem;
+    color:var(--text-dim);
+    letter-spacing:0.1em;
+  }
+  .terminal-body{
+    padding:20px;
+    font-family:'Rajdhani',monospace;
+    font-size:0.95rem;
+    height:280px;
+    overflow-y:auto;
+    color:#7ef7ff;
+  }
+  .terminal-body::-webkit-scrollbar{width:5px;}
+  .terminal-body::-webkit-scrollbar-thumb{background:rgba(0,240,255,0.4);}
+  .terminal-line{
+    margin-bottom:6px;
+    opacity:0;
+    animation:fadein .4s forwards;
+    line-height:1.5;
+  }
+  @keyframes fadein{to{opacity:1;}}
+  .terminal-line .tag{color:var(--red);margin-right:8px;}
+  .terminal-line .ok{color:#00ff88;}
+  .cursor-blink{
+    display:inline-block;
+    width:8px;height:14px;
+    background:var(--cyan);
+    animation:blink 1s step-start infinite;
+    vertical-align:middle;
+  }
+  @keyframes blink{50%{opacity:0;}}
+
+  .telemetry-panel{
+    padding:26px;
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+    justify-content:center;
+  }
+  .metric{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .metric-top{
+    display:flex;
+    justify-content:space-between;
+    font-family:'Orbitron',sans-serif;
+    font-size:0.75rem;
+    letter-spacing:0.08em;
+    color:var(--text-dim);
+  }
+  .metric-top b{color:#fff;font-size:0.95rem;}
+  .bar{
+    width:100%;
+    height:8px;
+    background:rgba(255,255,255,0.06);
+    border-radius:4px;
+    overflow:hidden;
+    border:1px solid rgba(0,240,255,0.15);
+  }
+  .bar-fill{
+    height:100%;
+    background:linear-gradient(90deg,var(--cyan),#67f9ff);
+    box-shadow:0 0 10px var(--cyan);
+    border-radius:4px;
+    transition:width .6s ease;
+  }
+  .bar-fill.red{background:linear-gradient(90deg,var(--red),#ff6688);box-shadow:0 0 10px var(--red);}
+
+  .status-line{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-top:6px;
+    font-family:'Orbitron',sans-serif;
+    font-size:0.8rem;
+    letter-spacing:0.1em;
+  }
+  .status-dot{
+    width:9px;height:9px;
+    border-radius:50%;
+    background:#00ff88;
+    box-shadow:0 0 8px #00ff88;
+    animation:pulse-dot 1.6s infinite;
+  }
+  .status-line.online{color:#00ff88;}
+
+  /* ---------- Footer ---------- */
+  footer{
+    position:relative;
+    z-index:3;
+    border-top:1px solid rgba(0,240,255,0.15);
+    padding:60px 6vw 34px;
+  }
+  .footer-inner{
+    max-width:1300px;
+    margin:0 auto;
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:40px;
+  }
+  .footer-brand p{
+    color:var(--text-dim);
+    max-width:320px;
+    margin-top:14px;
+    font-size:0.95rem;
+    line-height:1.6;
+  }
+  .footer-cols{
+    display:flex;
+    gap:60px;
+    flex-wrap:wrap;
+  }
+  .footer-col h4{
+    font-family:'Orbitron',sans-serif;
+    font-size:0.8rem;
+    letter-spacing:0.12em;
+    color:#fff;
+    margin-bottom:16px;
+    text-transform:uppercase;
+  }
+  .footer-col a{
+    display:block;
+    color:var(--text-dim);
+    font-size:0.92rem;
+    margin-bottom:10px;
+    transition:color .2s ease, transform .2s ease;
+  }
+  .footer-col a:hover{
+    color:var(--cyan);
+    transform:translateX(4px);
+    text-shadow:0 0 8px rgba(0,240,255,0.5);
+  }
+  .socials{
+    display:flex;
+    gap:14px;
+    margin-top:18px;
+  }
+  .socials a{
+    width:38px;height:38px;
+    border:1px solid rgba(0,240,255,0.3);
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Orbitron',sans-serif;
+    font-size:0.75rem;
+    color:var(--cyan);
+    transition:all .25s ease;
+  }
+  .socials a:hover{
+    background:var(--cyan);
+    color:#000;
+    box-shadow:0 0 18px rgba(0,240,255,0.6);
+    transform:translateY(-3px);
+  }
+  .footer-bottom{
+    max-width:1300px;
+    margin:44px auto 0;
+    padding-top:22px;
+    border-top:1px solid rgba(255,255,255,0.08);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:14px;
+    font-size:0.8rem;
+    color:var(--text-dim);
+  }
+  .ping{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-family:'Orbitron',sans-serif;
+    letter-spacing:0.08em;
+  }
+  .ping .status-dot{width:8px;height:8px;}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:980px){
+    .aug-grid{grid-template-columns:repeat(2,1fr);}
+    .hero-inner{grid-template-columns:1fr;}
+    .hud-wrap{max-width:320px;margin-top:40px;}
+    .terminal-wrap{grid-template-columns:1fr;}
+  }
+
+  @media (max-width:760px){
+    .nav-links{display:none;}
+    .burger{display:flex;}
+    .section{padding:80px 6vw;}
+    .aug-grid{grid-template-columns:1fr;}
+    .hero{min-height:auto;padding-top:40px;padding-bottom:60px;}
+    .hero-stats{gap:26px;flex-wrap:wrap;}
+    .footer-inner{flex-direction:column;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+
+  :focus-visible{
+    outline:2px solid var(--cyan);
+    outline-offset:3px;
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="scanlines"></div>
+<div class="noise-vignette"></div>
+
+<header>
+  <nav>
+    <a href="#top" class="logo">CYBORG <span>// X</span></a>
+    <ul class="nav-links">
+      <li><a href="#specs">Specs</a></li>
+      <li><a href="#augmentations">Augmentations</a></li>
+      <li><a href="#diagnostics">Diagnostics</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a href="#contact" class="btn btn-primary" style="display:inline-flex;">INITIALIZE</a>
+    <div class="burger" id="burger" aria-label="Toggle menu" role="button" tabindex="0">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+</header>
+
+<div class="overlay" id="overlay"></div>
+<div class="mobile-drawer" id="drawer">
+  <a href="#specs">Specs</a>
+  <a href="#augmentations">Augmentations</a>
+  <a href="#diagnostics">Diagnostics</a>
+  <a href="#contact">Contact</a>
+  <a href="#contact" class="btn btn-primary" style="justify-content:center;">INITIALIZE</a>
+</div>
+
+<main id="top">
+  <section class="hero section">
+    <div class="hero-inner">
+      <div>
+        <div class="eyebrow">Unit Designation // X-7 Prototype</div>
+        <h1>
+          BEYOND<br>
+          <span class="glitch" data-text="HUMAN LIMITS">HUMAN LIMITS</span>
+        </h1>
+        <p class="sub">Modular neural augmentation architecture engineered for combat-grade reflexes, synthetic cognition, and full-spectrum sensory override. Your body is legacy hardware — it's time for an upgrade.</p>
+        <div class="hero-ctas">
+          <a href="#specs" class="btn btn-outline">SYSTEM SPECS</a>
+          <a href="#contact" class="btn btn-red">CONNECT</a>
+        </div>
+        <div class="hero-stats">
+          <div><span id="statSync">98.2%</span><small>Neural Sync</small></div>
+          <div><span>0.03ms</span><small>Reflex Latency</small></div>
+          <div><span>247</span><small>Units Deployed</small></div>
+        </div>
+      </div>
+
+      <div class="hud-wrap">
+        <div class="hud-ring ring1"></div>
+        <div class="hud-ring ring2"></div>
+        <div class="hud-ring ring3"></div>
+        <div class="hud-crosshair"><span class="h"></span><span class="v"></span></div>
+        <div class="hud-core"></div>
+        <div class="hud-tick tl">SEC.LVL // ALPHA</div>
+        <div class="hud-tick br">LOCK // ACQUIRED</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="specs">
+    <div class="section-head">
+      <div class="eyebrow">Core Architecture</div>
+      <h2>System <em>Specifications</em></h2>
+      <p>Every unit ships with a hardened neural mesh, redundant power cells, and a self-diagnosing kernel that never sleeps.</p>
+    </div>
+    <div class="aug-grid" id="specGrid">
+      <div class="aug-card glass">
+        <div class="aug-icon">◈</div>
+        <h3>Neural Mesh Core</h3>
+        <p>Distributed processing lattice syncing directly with the visual cortex for near-zero latency decision loops.</p>
+        <div class="badge-row"><span class="badge">12 TFLOPS</span><span class="badge">Self-Heal</span></div>
+      </div>
+      <div class="aug-card glass">
+        <div class="aug-icon">⚡</div>
+        <h3>Cell Power Array</h3>
+        <p>Triple-redundant micro-fusion cells deliver uninterrupted output across all augmentation subsystems.</p>
+        <div class="badge-row"><span class="badge">72HR Cycle</span><span class="badge">Fail-Safe</span></div>
+      </div>
+      <div class="aug-card glass">
+        <div class="aug-icon">◉</div>
+        <h3>Optic Overlay HUD</h3>
+        <p>Retinal-projected targeting reticle with thermal, motion, and structural-integrity overlays in real time.</p>
+        <div class="badge-row"><span class="badge">4K Retinal</span><span class="badge">IR Ready</span></div>
+      </div>
+      <div class="aug-card glass">
+        <div class="aug-icon">⌬</div>
+        <h3>Dermal Plating</h3>
+        <p>Nano-layered subdermal armor that hardens on impact while preserving full tactile sensitivity.</p>
+        <div class="badge-row"><span class="badge">Kinetic+</span><span class="badge">Auto-Flex</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="augmentations">
+    <div class="section-head">
+      <div class="eyebrow">Available Modules</div>
+      <h2>Choose Your <em>Augmentation</em></h2>
+      <p>Modular by design. Swap, upgrade, or chain modules together to build a configuration unique to your mission profile.</p>
+    </div>
+    <div class="aug-grid">
+      <div class="aug-card glass">
+        <div class="aug-icon">Ω</div>
+        <h3>Reflex Amplifier</h3>
+        <p>Rewires motor pathways for reaction times that outpace human synaptic limits by 40x.</p>
+        <div class="badge-row"><span class="badge">40x Speed</span><span class="badge">Tier III</span></div>
+      </div>
+      <div class="aug-card glass">
+        <div class="aug-icon">Δ</div>
+        <h3>Cognition Stack</h3>
+        <p>Parallel-thread reasoning module for real-time strategic simulation under combat stress.</p>
+        <div class="badge-row"><span class="badge">Multi-Thread</span><span class="badge">Tier II</span></div>
+      </div>
+      <div class="aug-card glass">
+        <div class="aug-icon">λ</div>
+        <h3>Acoustic Sensor Net</h3>
+        <p>360° subsonic-to-ultrasonic detection array feeding directly into the neural mesh core.</p>
+        <div class="badge-row"><span class="badge">360° Range</span><span class="badge">Tier I</span></div>
+      </div>
+      <div class="aug-card glass">
+        <div class="aug-icon">Σ</div>
+        <h3>Regenerative Weave</h3>
+        <p>Biosynthetic tissue accelerant module for rapid field recovery between deployments.</p>
+        <div class="badge-row"><span class="badge">Auto-Repair</span><span class="badge">Tier III</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="diagnostics">
+    <div class="section-head">
+      <div class="eyebrow">Live Feed</div>
+      <h2>Diagnostics <em>Terminal</em></h2>
+      <p>Real-time telemetry streamed directly from the unit's onboard kernel. All systems nominal.</p>
+    </div>
+    <div class="terminal-wrap">
+      <div class="terminal glass">
+        <div class="terminal-head">
+          <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+          <span>root@cyborg-x:~/diagnostics</span>
+        </div>
+        <div class="terminal-body" id="termBody"></div>
+      </div>
+
+      <div class="telemetry-panel glass">
+        <div class="metric">
+          <div class="metric-top"><span>CORE TEMP</span><b id="valTemp">36.4°C</b></div>
+          <div class="bar"><div class="bar-fill" id="barTemp" style="width:40%;"></div></div>
+        </div>
+        <div class="metric">
+          <div class="metric-top"><span>NEURAL SYNC</span><b id="valSync">98.2%</b></div>
+          <div class="bar"><div class="bar-fill" id="barSync" style="width:98%;"></div></div>
+        </div>
+        <div class="metric">
+          <div class="metric-top"><span>CPU LOAD</span><b id="valCpu">54%</b></div>
+          <div class="bar"><div class="bar-fill red" id="barCpu" style="width:54%;"></div></div>
+        </div>
+        <div class="status-line online">
+          <div class="status-dot"></div>
+          <span id="sysStatus">SYSTEM STATUS: OPTIMAL</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="contact">
+    <div class="section-head" style="margin-bottom:34px;">
+      <div class="eyebrow">Deployment</div>
+      <h2>Ready to <em>Connect</em>?</h2>
+      <p>Initialize your augmentation consultation. A field technician will establish uplink within 24 hours.</p>
+    </div>
+    <a href="#top" class="btn btn-primary">INITIALIZE SEQUENCE</a>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a href="#top" class="logo">CYBORG <span>// X</span></a>
+      <p>Next-generation neural augmentation systems for those who refuse the limits of stock hardware.</p>
+      <div class="socials">
+        <a href="#" aria-label="X / Twitter">X</a>
+        <a href="#" aria-label="GitHub">GH</a>
+        <a href="#" aria-label="Discord">DC</a>
+      </div>
+    </div>
+    <div class="footer-cols">
+      <div class="footer-col">
+        <h4>Navigate</h4>
+        <a href="#specs">Specs</a>
+        <a href="#augmentations">Augmentations</a>
+        <a href="#diagnostics">Diagnostics</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="#">About</a>
+        <a href="#">Careers</a>
+        <a href="#">Press</a>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 CYBORG // X SYSTEMS. ALL RIGHTS RESERVED.</span>
+    <div class="ping"><div class="status-dot"></div><span>ALL SYSTEMS ONLINE</span></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // ---------- Mobile drawer ----------
+  const burger = document.getElementById('burger');
+  const drawer = document.getElementById('drawer');
+  const overlay = document.getElementById('overlay');
+
+  function toggleDrawer(){
+    burger.classList.toggle('active');
+    drawer.classList.toggle('open');
+    overlay.classList.toggle('show');
+  }
+  burger.addEventListener('click', toggleDrawer);
+  burger.addEventListener('keypress', (e)=>{ if(e.key==='Enter' || e.key===' ') toggleDrawer(); });
+  overlay.addEventListener('click', toggleDrawer);
+  drawer.querySelectorAll('a').forEach(a=>{
+    a.addEventListener('click', ()=>{
+      if(drawer.classList.contains('open')) toggleDrawer();
+    });
+  });
+
+  // ---------- Smooth scroll (native scroll-behavior handles most, this adds offset correction) ----------
+  document.querySelectorAll('a[href^="#"]').forEach(anchor=>{
+    anchor.addEventListener('click', function(e){
+      const targetId = this.getAttribute('href');
+      const target = document.querySelector(targetId);
+      if(target){
+        e.preventDefault();
+        const headerOffset = 78;
+        const y = target.getBoundingClientRect().top + window.pageYOffset - headerOffset;
+        window.scrollTo({top:y, behavior:'smooth'});
+      }
+    });
+  });
+
+  // ---------- Live diagnostics terminal ----------
+  const termBody = document.getElementById('termBody');
+  const logPool = [
+    {tag:'[SYS]', text:'Kernel heartbeat received', ok:true},
+    {tag:'[NET]', text:'Uplink packet round-trip nominal', ok:true},
+    {tag:'[SYNC]', text:'Neural mesh recalibrating micro-drift', ok:true},
+    {tag:'[PWR]', text:'Power cell load-balanced across array', ok:true},
+    {tag:'[SENS]', text:'Sensor sweep complete — no anomalies', ok:true},
+    {tag:'[WARN]', text:'Thermal spike detected — dissipating', ok:false},
+    {tag:'[OPT]', text:'Retinal HUD refresh cycle synced', ok:true},
+    {tag:'[MEM]', text:'Cache flush complete, 0 errors', ok:true},
+    {tag:'[CORE]', text:'Core integrity check passed', ok:true},
+    {tag:'[REGEN]', text:'Regenerative weave standing by', ok:true}
+  ];
+
+  function addLine(){
+    const entry = logPool[Math.floor(Math.random()*logPool.length)];
+    const time = new Date().toLocaleTimeString('en-US',{hour12:false});
+    const line = document.createElement('div');
+    line.className = 'terminal-line';
+    line.innerHTML = '<span class="tag">'+entry.tag+'</span>' +
+                      '<span style="color:#57717a">'+time+'</span> ' +
+                      (entry.ok ? '<span class="ok">'+entry.text+'</span>' : '<span style="color:#FF003C">'+entry.text+'</span>');
+    termBody.appendChild(line);
+    termBody.scrollTop = termBody.scrollHeight;
+
+    while(termBody.children.length > 40){
+      termBody.removeChild(termBody.firstChild);
+    }
+  }
+
+  for(let i=0;i<6;i++){ addLine(); }
+  setInterval(addLine, 1800);
+
+  // blinking cursor line
+  const cursorLine = document.createElement('div');
+  cursorLine.className = 'terminal-line';
+  cursorLine.style.opacity = 1;
+  cursorLine.innerHTML = '<span class="tag">[SYS]</span><span class="cursor-blink"></span>';
+  termBody.appendChild(cursorLine);
+  setInterval(()=>{ termBody.appendChild(cursorLine); termBody.scrollTop = termBody.scrollHeight; }, 1800);
+
+  // ---------- Telemetry values ----------
+  const valTemp = document.getElementById('valTemp');
+  const barTemp = document.getElementById('barTemp');
+  const valSync = document.getElementById('valSync');
+  const barSync = document.getElementById('barSync');
+  const valCpu = document.getElementById('valCpu');
+  const barCpu = document.getElementById('barCpu');
+  const sysStatus = document.getElementById('sysStatus');
+  const statSync = document.getElementById('statSync');
+
+  function rand(min,max){ return Math.random()*(max-min)+min; }
+
+  function updateTelemetry(){
+    const temp = rand(34,42);
+    const sync = rand(95,99.8);
+    const cpu = rand(30,88);
+
+    valTemp.textContent = temp.toFixed(1)+'°C';
+    barTemp.style.width = Math.min(100,(temp/60)*100)+'%';
+
+    valSync.textContent = sync.toFixed(1)+'%';
+    barSync.style.width = sync+'%';
+    statSync.textContent = sync.toFixed(1)+'%';
+
+    valCpu.textContent = Math.round(cpu)+'%';
+    barCpu.style.width = cpu+'%';
+
+    if(temp > 39 || cpu > 80){
+      sysStatus.textContent = 'SYSTEM STATUS: ELEVATED LOAD';
+      sysStatus.parentElement.style.color = '#FF003C';
+      sysStatus.parentElement.querySelector('.status-dot').style.background = '#FF003C';
+      sysStatus.parentElement.querySelector('.status-dot').style.boxShadow = '0 0 8px #FF003C';
+    } else {
+      sysStatus.textContent = 'SYSTEM STATUS: OPTIMAL';
+      sysStatus.parentElement.style.color = '#00ff88';
+      sysStatus.parentElement.querySelector('.status-dot').style.background = '#00ff88';
+      sysStatus.parentElement.querySelector('.status-dot').style.boxShadow = '0 0 8px #00ff88';
+    }
+  }
+
+  setInterval(updateTelemetry, 2200);
+})();
+</script>
+
+</body>
+</html>
